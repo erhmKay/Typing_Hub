@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10233f" />
+  <meta name="description" content="Erhmkay Teaches Typing — build typing speed, accuracy and confidence through guided practice." />
+  <title>Erhmkay Teaches Typing</title>
+
+  <!-- React is loaded from CDN so this single file can run without a build step. -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #10233f;
+      --navy-2: #18385e;
+      --blue: #1686c5;
+      --blue-dark: #0d6fa8;
+      --blue-soft: #eaf5fc;
+      --ink: #20334b;
+      --muted: #75869a;
+      --line: #e5ebf1;
+      --surface: #ffffff;
+      --page: #f3f6fa;
+      --green: #159768;
+      --red: #d9485b;
+      --shadow: 0 8px 26px rgba(24, 52, 82, .06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(22, 134, 197, .28);
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      min-height: 76px;
+      padding: 12px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      color: white;
+      background: linear-gradient(110deg, var(--navy), var(--navy-2));
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-icon {
+      width: 44px; height: 44px; flex: 0 0 44px;
+      display: grid; place-items: center;
+      border-radius: 12px; background: var(--blue);
+      font-size: 21px; font-weight: 850; letter-spacing: -1px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: .7px; }
+    .brand span { display: block; margin-top: 4px; color: #b9d2e9; font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase; }
+    .top-right { display: flex; align-items: center; gap: 10px; color: #d6e5f2; font-size: 12px; }
+    .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #45d49b; }
+    .avatar, .student-avatar {
+      display: grid; place-items: center; border-radius: 50%;
+      color: #14517f; background: #d5e9fb; font-weight: 800;
+    }
+    .avatar { width: 35px; height: 35px; }
+
+    .layout { display: flex; min-height: calc(100vh - 76px); }
+    .sidebar {
+      width: 238px; flex: 0 0 238px; padding: 24px 16px;
+      display: flex; flex-direction: column;
+      background: var(--surface); border-right: 1px solid var(--line);
+    }
+    .student { display: flex; align-items: center; gap: 11px; padding: 8px; margin-bottom: 30px; }
+    .student-avatar { width: 38px; height: 38px; }
+    .student strong, .student small { display: block; }
+    .student strong { font-size: 12px; }
+    .student small { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .nav-label, .eyebrow {
+      color: #8a9aad; font-size: 10px; font-weight: 800; letter-spacing: 1.4px;
+    }
+    .nav-label { padding: 0 10px; }
+    .nav {
+      display: flex; align-items: center; gap: 11px;
+      width: 100%; padding: 13px 12px; margin: 3px 0;
+      border: 0; border-radius: 9px; background: transparent;
+      color: #667a90; text-align: left; font-size: 13px;
+    }
+    .nav:hover, .nav.active { color: var(--blue-dark); background: var(--blue-soft); }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; }
+    .goal-card { padding: 16px; border-radius: 11px; background: #edf5fc; }
+    .goal-card > span { color: #71869d; font-size: 10px; font-weight: 800; letter-spacing: .8px; }
+    .goal-card h2 { margin: 9px 0; color: var(--blue-dark); font-size: 25px; }
+    .goal-card small { display: block; margin-top: 8px; color: #74889e; font-size: 10px; }
+    .small-progress, .progress-track { height: 7px; overflow: hidden; border-radius: 20px; background: #e4ebf2; }
+    .small-progress > div, .progress-track > div { height: 100%; border-radius: inherit; background: var(--blue); transition: width .2s ease; }
+    .sidebar-bottom > p { margin: 22px 0 0; color: #a2afbd; text-align: center; font-size: 9px; letter-spacing: .7px; }
+
+    .main { width: 100%; max-width: 1320px; min-width: 0; padding: 32px; margin: 0 auto; }
+    .welcome { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .welcome h2 { margin: 7px 0; font-size: clamp(21px, 3vw, 27px); letter-spacing: -.5px; }
+    .welcome p { margin: 0; color: var(--muted); font-size: 13px; }
+    .date-label { padding: 11px 15px; border: 1px solid var(--line); border-radius: 9px; background: white; color: #5f7994; font-size: 11px; white-space: nowrap; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-card, .panel {
+      padding: 21px; border: 1px solid #e8edf2; border-radius: 13px;
+      background: var(--surface); box-shadow: var(--shadow);
+    }
+    .stat-icon { margin-bottom: 11px; color: var(--blue); font-size: 20px; }
+    .stat-label { color: #8797a9; font-size: 10px; font-weight: 800; letter-spacing: .9px; }
+    .stat-value { margin-top: 7px; font-size: 27px; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .stat-value small { color: #8b99aa; font-size: 11px; font-weight: 600; }
+    .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .section-heading h3, .panel h3 { margin: 7px 0 0; font-size: 19px; }
+    .level { padding: 7px 11px; border-radius: 20px; background: var(--blue-soft); color: var(--blue-dark); font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .lesson-select { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .lesson-select label { color: #8090a2; font-size: 10px; font-weight: 800; letter-spacing: .7px; }
+    .lesson-select select {
+      width: 100%; padding: 12px; border: 1px solid #dfe6ed;
+      border-radius: 8px; background: #fafbfd; color: #344b64;
+    }
+    .instruction { margin-bottom: 11px; color: #8795a5; font-size: 12px; }
+    .typing-text {
+      min-height: 116px; padding: 23px; border: 1px solid #e1e9f1;
+      border-radius: 10px; background: #f4f8fb;
+      color: #60758d; font-size: 20px; line-height: 2;
+      letter-spacing: .25px; overflow-wrap: anywhere;
+    }
+    .character.correct { color: var(--green); }
+    .character.wrong { border-radius: 3px; background: #ffe2e5; color: var(--red); text-decoration: underline; }
+    .character.current { border-radius: 3px; background: #c8eaff; box-shadow: 0 0 0 1px #a9dcf7; }
+    .practice-card textarea {
+      display: block; width: 100%; min-height: 112px; padding: 14px 15px; margin-top: 16px;
+      resize: vertical; border: 1px solid #d8e3ec; border-radius: 9px;
+      background: white; color: #243e59; font-size: 16px; line-height: 1.6;
+    }
+    .practice-card textarea:disabled { background: #f2f5f8; color: #718096; }
+    .progress-row { display: flex; justify-content: space-between; margin: 18px 0 8px; color: #8999aa; font-size: 10px; font-weight: 800; letter-spacing: .5px; }
+    .progress-row strong { color: var(--blue-dark); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .btn { padding: 11px 16px; border: 0; border-radius: 8px; font-size: 12px; font-weight: 800; transition: transform .15s, background .15s; }
+    .btn:active { transform: translateY(1px); }
+    .primary { background: var(--blue-dark); color: white; }
+    .primary:hover { background: #095d90; }
+    .secondary { background: #eaf3fa; color: #2679a8; }
+    .secondary:hover { background: #dceefa; }
+    .result { padding: 15px; margin-top: 17px; border: 1px solid #ccebdc; border-radius: 9px; background: #effaf4; color: #16764f; }
+    .result p { margin: 7px 0 0; font-size: 12px; }
+    .keyboard-card { margin-top: 18px; }
+    .keyboard { max-width: 680px; margin: 0 auto; }
+    .key-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 7px; }
+    .key {
+      flex: 1; max-width: 49px; padding: 11px 0;
+      border: 1px solid #dce4ec; border-radius: 6px;
+      background: #edf2f7; color: #58718b; text-align: center;
+      font-size: 11px; font-weight: 700;
+    }
+    .key.highlighted { border-color: var(--blue); background: var(--blue); color: white; box-shadow: 0 3px 8px #1886c055; }
+    .key.space { width: 42%; max-width: 270px; font-size: 10px; }
+    .keyboard-hint { margin: 13px 0 0; color: #8797a8; text-align: center; font-size: 11px; }
+    .lesson-list { margin-top: 20px; }
+    .lesson-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid #edf0f4; }
+    .lesson-item:last-child { border-bottom: 0; }
+    .lesson-item strong { font-size: 13px; }
+    .lesson-item p { margin: 5px 0 0; color: #8a99a9; font-size: 11px; }
+    .lesson-right { display: flex; align-items: center; gap: 10px; }
+    .lesson-right span { color: #168a5c; font-size: 10px; white-space: nowrap; }
+    .lesson-right button { padding: 9px 13px; border: 0; border-radius: 7px; background: #eaf4fb; color: #187db5; font-size: 11px; font-weight: 800; }
+    .report-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin: 24px 0; }
+    .report-grid > div { padding: 18px; border-radius: 10px; background: #f1f6fa; }
+    .report-grid strong, .report-grid span { display: block; }
+    .report-grid strong { color: var(--blue-dark); font-size: 26px; }
+    .report-grid span { margin-top: 7px; color: #8191a2; font-size: 11px; }
+    .report-track { margin: 18px 0; }
+    .muted-note { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    footer { margin-top: 28px; color: #9ba8b6; text-align: center; font-size: 9px; letter-spacing: .8px; }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 205px; flex-basis: 205px; }
+      .main { padding: 23px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .topbar { min-height: 68px; padding: 10px 14px; }
+      .brand h1 { font-size: 14px; }
+      .brand span { font-size: 9px; letter-spacing: 1.2px; }
+      .top-right { font-size: 0; }
+      .layout { display: block; }
+      .sidebar { width: 100%; padding: 8px; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .student, .nav-label, .sidebar-bottom { display: none; }
+      .nav { width: auto; flex: 0 0 auto; padding: 10px 12px; white-space: nowrap; font-size: 11px; }
+      .main { padding: 19px 12px; }
+      .welcome { align-items: flex-start; }
+      .welcome p { max-width: 260px; line-height: 1.5; }
+      .date-label { display: none; }
+      .stats { gap: 9px; }
+      .stat-card { padding: 14px; }
+      .stat-value { font-size: 24px; }
+      .panel { padding: 16px; }
+      .typing-text { min-height: 100px; padding: 14px; font-size: 17px; }
+      .report-grid { grid-template-columns: 1fr; }
+      .key-row { gap: 3px; }
+      .key { padding: 9px 0; font-size: 9px; }
+      .lesson-item { align-items: flex-start; }
+      .lesson-right { flex-direction: column; align-items: flex-end; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useMemo, useRef, useState } = React;
+
+    const LESSONS = [
+      { title: "Home Row Basics", level: "Beginner", text: "asdf jkl; asdf jkl; all sad lads ask dad." },
+      { title: "Top Row Practice", level: "Beginner", text: "qwerty uiop qwerty uiop type with both hands." },
+      { title: "Bottom Row Practice", level: "Beginner", text: "zxcv bnm, zxcv bnm, keep your fingers relaxed." },
+      { title: "Common English Words", level: "Intermediate", text: "The quick brown fox jumps over the lazy dog." },
+      { title: "Sentence Practice", level: "Intermediate", text: "Learning to type quickly requires patience and daily practice." },
+      { title: "Numbers and Punctuation", level: "Intermediate", text: "In 2026, practise typing numbers: 12345, 67890, and symbols!" },
+      { title: "Professional Typing", level: "Advanced", text: "Technology empowers people to communicate, create, collaborate and achieve more." }
+    ].map(lesson => ({ ...lesson, chars: Array.from(lesson.text) }));
+
+    const KEY_ROWS = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"];
+    const STORAGE_KEY = "erhmkay-typing-progress-v1";
+
+    function readSavedProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+          completed: Array.isArray(saved.completed) ? saved.completed.filter(n => Number.isInteger(n) && n >= 0 && n < LESSONS.length) : [],
+          bestWpm: Number.isFinite(saved.bestWpm) ? saved.bestWpm : 0,
+          sessions: Number.isFinite(saved.sessions) ? saved.sessions : 0
+        };
+      } catch {
+        return { completed: [], bestWpm: 0, sessions: 0 };
+      }
+    }
+
+    const Stat = React.memo(function Stat({ icon, label, value, unit }) {
+      return (
+        <div className="stat-card">
+          <div className="stat-icon" aria-hidden="true">{icon}</div>
+          <div className="stat-label">{label}</div>
+          <div className="stat-value">{value}<small>{unit ? ` ${unit}` : ""}</small></div>
+        </div>
+      );
+    });
+
+    function App() {
+      const [lessonIndex, setLessonIndex] = useState(0);
+      const [typed, setTyped] = useState("");
+      const [timeLeft, setTimeLeft] = useState(60);
+      const [started, setStarted] = useState(false);
+      const [finished, setFinished] = useState(false);
+      const [tab, setTab] = useState("practice");
+      const [progressData, setProgressData] = useState(readSavedProgress);
+      const deadlineRef = useRef(null);
+      const sessionSavedRef = useRef(false);
+      const inputRef = useRef(null);
+
+      const lesson = LESSONS[lessonIndex];
+      const correct = useMemo(() => {
+        let total = 0;
+        for (let index = 0; index < typed.length; index += 1) {
+          if (typed[index] === lesson.chars[index]) total += 1;
+        }
+        return total;
+      }, [typed, lesson]);
+      const errors = typed.length - correct;
+      const accuracy = typed.length ? Math.round((correct / typed.length) * 100) : 100;
+      const elapsed = 60 - timeLeft;
+      const wpm = elapsed > 0 ? Math.round((correct / 5) / (elapsed / 60)) : 0;
+      const progress = Math.min((typed.length / lesson.text.length) * 100, 100);
+      const nextKey = lesson.text[typed.length] || "";
+      const courseProgress = Math.round((progressData.completed.length / LESSONS.length) * 100);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
+        } catch (error) {
+          console.warn("Progress could not be saved in this browser.", error);
+        }
+      }, [progressData]);
+
+      useEffect(() => {
+        if (!started || finished) return undefined;
+        if (!deadlineRef.current) deadlineRef.current = Date.now() + timeLeft * 1000;
+        const timerId = window.setInterval(() => {
+          const remaining = Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000));
+          setTimeLeft(current => current === remaining ? current : remaining);
+          if (remaining === 0) setFinished(true);
+        }, 200);
+        return () => window.clearInterval(timerId);
+      }, [started, finished]);
+
+      useEffect(() => {
+        if (typed.length === lesson.text.length && typed.length > 0) {
+          setFinished(true);
+          setProgressData(current => ({
+            ...current,
+            completed: current.completed.includes(lessonIndex)
+              ? current.completed
+              : [...current.completed, lessonIndex]
+          }));
+        }
+      }, [typed, lesson, lessonIndex]);
+
+      function resetLesson() {
+        setTyped("");
+        setTimeLeft(60);
+        setStarted(false);
+        setFinished(false);
+        deadlineRef.current = null;
+        sessionSavedRef.current = false;
+        requestAnimationFrame(() => inputRef.current?.focus());
+      }
+
+      function changeLesson(index) {
+        setLessonIndex(index);
+        setTyped("");
+        setTimeLeft(60);
+        setStarted(false);
+        setFinished(false);
+        deadlineRef.current = null;
+        sessionSavedRef.current = false;
+        setTab("practice");
+      }
+
+      function handleTyping(event) {
+        if (finished) return;
+        const value = event.target.value.slice(0, lesson.text.length);
+        if (value === typed) return;
+        if (!started && value.length > 0) {
+          deadlineRef.current = Date.now() + timeLeft * 1000;
+          setStarted(true);
+        }
+        setTyped(value);
+      }
+
+      function finishSession() {
+        if (!started && typed.length === 0) return;
+        setFinished(true);
+      }
+
+      function resetProgress() {
+        const confirmed = window.confirm("Reset all saved typing progress on this browser?");
+        if (!confirmed) return;
+        setProgressData({ completed: [], bestWpm: 0, sessions: 0 });
+        resetLesson();
+      }
+
+      function saveSession() {
+        setProgressData(current => ({
+          ...current,
+          sessions: current.sessions + 1,
+          bestWpm: Math.max(current.bestWpm, wpm)
+        }));
+      }
+
+      useEffect(() => {
+        if (!finished || !started || sessionSavedRef.current) return;
+        sessionSavedRef.current = true;
+        saveSession();
+      }, [finished]);
+
+      const prompt = useMemo(() => lesson.chars.map((char, index) => {
+          let className = "character";
+          if (index < typed.length) className += typed[index] === char ? " correct" : " wrong";
+          else if (index === typed.length && !finished) className += " current";
+          return <span key={index} className={className}>{char === " " ? "\u00a0" : char}</span>;
+        }), [lesson, typed, finished]);
+
+      return (
+        <>
+          <header className="topbar">
+            <div className="brand">
+              <div className="brand-icon" aria-hidden="true">E</div>
+              <div>
+                <h1>ERHMKAY TEACHES TYPING</h1>
+                <span>Build speed. Master accuracy.</span>
+              </div>
+            </div>
+            <div className="top-right"><span className="online-dot"></span> Learning Mode <div className="avatar">E</div></div>
+          </header>
+
+          <div className="layout">
+            <aside className="sidebar" aria-label="Main navigation">
+              <div className="student">
+                <div className="student-avatar">E</div>
+                <div><strong>Student Account</strong><small>Typing learner</small></div>
+              </div>
+              <p className="nav-label">LEARNING CENTER</p>
+              <button className={`nav ${tab === "practice" ? "active" : ""}`} onClick={() => setTab("practice")}><span className="nav-icon">⌨</span> Typing Practice</button>
+              <button className={`nav ${tab === "lessons" ? "active" : ""}`} onClick={() => setTab("lessons")}><span className="nav-icon">▤</span> My Lessons</button>
+              <button className={`nav ${tab === "progress" ? "active" : ""}`} onClick={() => setTab("progress")}><span className="nav-icon">▥</span> My Progress</button>
+              <div className="sidebar-bottom">
+                <div className="goal-card">
+                  <span>COURSE PROGRESS</span>
+                  <h2>{progressData.completed.length}/{LESSONS.length}</h2>
+                  <div className="small-progress"><div style={{ width: `${courseProgress}%` }} /></div>
+                  <small>Lessons completed</small>
+                </div>
+                <p>ERHMKAY TEACHES TYPING · v3.0</p>
+              </div>
+            </aside>
+
+            <main className="main">
+              <div className="welcome">
+                <div>
+                  <span className="eyebrow">YOUR LEARNING SPACE</span>
+                  <h2>{tab === "practice" ? "Ready to improve your typing?" : tab === "lessons" ? "Your typing lessons" : "Your learning progress"}</h2>
+                  <p>Practise regularly. Build speed. Master accuracy.</p>
+                </div>
+                <div className="date-label">⌨ Practice makes progress</div>
+              </div>
+
+              {tab === "practice" && (
+                <>
+                  <div className="stats">
+                    <Stat icon="⚡" label="TYPING SPEED" value={wpm} unit="WPM" />
+                    <Stat icon="◎" label="ACCURACY" value={accuracy} unit="%" />
+                    <Stat icon="◷" label="TIME LEFT" value={timeLeft} unit="SEC" />
+                    <Stat icon="✕" label="ERRORS" value={errors} unit="" />
+                  </div>
+
+                  <section className="panel practice-card">
+                    <div className="section-heading">
+                      <div><span className="eyebrow">CURRENT EXERCISE</span><h3>{lesson.title}</h3></div>
+                      <span className="level">{lesson.level}</span>
+                    </div>
+
+                    <div className="lesson-select">
+                      <label htmlFor="lesson-select">SELECT LESSON</label>
+                      <select id="lesson-select" value={lessonIndex} onChange={event => changeLesson(Number(event.target.value))}>
+                        {LESSONS.map((item, index) => <option value={index} key={item.title}>{index + 1}. {item.title} — {item.level}</option>)}
+                      </select>
+                    </div>
+
+                    <div className="instruction">Type the passage below exactly as shown. The timer starts with your first keystroke.</div>
+                    <div className="typing-text" aria-label="Typing passage">{prompt}</div>
+                    <textarea
+                      ref={inputRef}
+                      value={typed}
+                      onChange={handleTyping}
+                      disabled={finished}
+                      placeholder="Click here and begin typing..."
+                      spellCheck="false"
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      aria-label="Type the passage here"
+                    />
+
+                    <div className="progress-row"><span>LESSON PROGRESS</span><strong>{Math.round(progress)}%</strong></div>
+                    <div className="progress-track" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin="0" aria-valuemax="100">
+                      <div style={{ width: `${progress}%` }} />
+                    </div>
+
+                    {finished && (
+                      <div className="result" role="status" aria-live="polite">
+                        <strong>{progress === 100 ? "🎉 Lesson completed!" : timeLeft === 0 ? "⏱ Time is up!" : "Practice paused."}</strong>
+                        <p>Speed: {wpm} WPM · Accuracy: {accuracy}% · Correct characters: {correct} · Errors: {errors}</p>
+                      </div>
+                    )}
+
+                    <div className="actions">
+                      <button className="btn primary" onClick={resetLesson}>↻ Restart lesson</button>
+                      <button className="btn secondary" onClick={() => changeLesson((lessonIndex + 1) % LESSONS.length)}>Next lesson →</button>
+                      {!finished && started && <button className="btn secondary" onClick={finishSession}>Finish attempt</button>}
+                    </div>
+                  </section>
+
+                  <section className="panel keyboard-card">
+                    <div className="section-heading">
+                      <div><span className="eyebrow">PRACTICE TOOL</span><h3>Virtual Keyboard</h3></div>
+                      <span className="level">LIVE GUIDE</span>
+                    </div>
+                    <div className="keyboard">
+                      {KEY_ROWS.map((row, rowIndex) => (
+                        <div className="key-row" key={rowIndex}>
+                          {[...row].map(key => <div className={`key ${nextKey.toLowerCase() === key ? "highlighted" : ""}`} key={key}>{key.toUpperCase()}</div>)}
+                        </div>
+                      ))}
+                      <div className="key-row"><div className={`key space ${nextKey === " " ? "highlighted" : ""}`}>SPACE BAR</div></div>
+                    </div>
+                    <p className="keyboard-hint">The highlighted key shows the next character to type. Use the correct finger and keep your eyes on the screen.</p>
+                  </section>
+                </>
+              )}
+
+              {tab === "lessons" && (
+                <section className="panel">
+                  <span className="eyebrow">YOUR COURSE LIBRARY</span>
+                  <h3>Available lessons</h3>
+                  <div className="lesson-list">
+                    {LESSONS.map((item, index) => (
+                      <div className="lesson-item" key={item.title}>
+                        <div><strong>{index + 1}. {item.title}</strong><p>{item.level}</p></div>
+                        <div className="lesson-right">
+                          {progressData.completed.includes(index) && <span>✓ Completed</span>}
+                          <button onClick={() => changeLesson(index)}>Start →</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {tab === "progress" && (
+                <section className="panel">
+                  <span className="eyebrow">STUDENT REPORT</span>
+                  <h3>Your learning progress</h3>
+                  <div className="report-grid">
+                    <div><strong>{progressData.completed.length}</strong><span>Lessons completed</span></div>
+                    <div><strong>{LESSONS.length - progressData.completed.length}</strong><span>Lessons remaining</span></div>
+                    <div><strong>{courseProgress}%</strong><span>Course completion</span></div>
+                    <div><strong>{progressData.bestWpm}</strong><span>Best recorded WPM</span></div>
+                    <div><strong>{progressData.sessions}</strong><span>Practice sessions</span></div>
+                    <div><strong>{progressData.completed.length ? "Active" : "Ready"}</strong><span>Learning status</span></div>
+                  </div>
+                  <div className="progress-track report-track"><div style={{ width: `${courseProgress}%` }} /></div>
+                  <p className="muted-note">Your lesson completion, practice-session count and best typing speed are saved in this browser. Clearing browser storage may reset this information.</p>
+                  <div className="actions"><button className="btn secondary" onClick={resetProgress}>Reset saved progress</button></div>
+                </section>
+              )}
+
+              <footer>ERHMKAY TEACHES TYPING · LEARN TO TYPE WITH CONFIDENCE</footer>
+            </main>
+          </div>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
